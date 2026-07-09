@@ -1,0 +1,17 @@
+{
+  "name": "Tiệc Xanh - Trò chơi bàn tiệc",
+  "short_name": "Tiệc Xanh",
+  "description": "Trò chơi bàn tiệc tiếng Việt, chơi nhiều người trên một điện thoại.",
+  "lang": "vi",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#effbf5",
+  "theme_color": "#8fd8b4",
+  "icons": [
+    {"src": "icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any maskable"},
+    {"src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any maskable"},
+    {"src": "icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any maskable"}
+  ]
+}

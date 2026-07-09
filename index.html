@@ -1,0 +1,228 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#8fd8b4">
+  <meta name="description" content="Tiệc Xanh - trò chơi bàn tiệc tiếng Việt, chơi nhiều người trên một điện thoại.">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="Tiệc Xanh">
+  <title>Tiệc Xanh</title>
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="apple-touch-icon" href="apple-touch-icon.png">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <div id="app" class="app-shell">
+    <section id="setupScreen" class="screen setup-screen" aria-labelledby="setupTitle">
+      <header class="hero">
+        <div class="hero-mark" aria-hidden="true">🍀</div>
+        <div>
+          <p class="eyebrow">TRÒ CHƠI BÀN TIỆC</p>
+          <h1 id="setupTitle">Tiệc Xanh</h1>
+          <p class="hero-subtitle">Chơi nhiều người trên một điện thoại • Không cần đăng nhập • Chơi được khi mất mạng</p>
+        </div>
+      </header>
+
+      <div class="safety-note" role="note">
+        <span aria-hidden="true">🛡️</span>
+        <span>Chơi vui, uống vừa đủ. Không lái xe sau khi dùng đồ uống có cồn. Có thể bật <strong>Chế độ không cồn</strong>.</span>
+      </div>
+
+      <main class="setup-grid">
+        <section class="panel">
+          <div class="panel-heading">
+            <div>
+              <p class="step-label">BƯỚC 1</p>
+              <h2>Người chơi</h2>
+            </div>
+            <span id="playerCountBadge" class="count-badge">2 người</span>
+          </div>
+          <div id="playerInputs" class="player-inputs"></div>
+          <button id="addPlayerBtn" class="btn btn-secondary btn-full" type="button">＋ Thêm người chơi</button>
+          <p class="field-help">Từ 2 đến 12 người. Thứ tự trong danh sách là thứ tự chơi.</p>
+        </section>
+
+        <section class="panel">
+          <div class="panel-heading">
+            <div>
+              <p class="step-label">BƯỚC 2</p>
+              <h2>Thiết lập nhanh</h2>
+            </div>
+          </div>
+          <div class="settings-list">
+            <label class="field-row">
+              <span><strong>Phạt nhẹ</strong><small>Ví dụ: 1 ngụm nhỏ</small></span>
+              <input id="smallPenaltyInput" type="text" maxlength="30" value="1 ngụm nhỏ">
+            </label>
+            <label class="field-row">
+              <span><strong>Phạt lớn</strong><small>Ví dụ: 2 ngụm nhỏ</small></span>
+              <input id="largePenaltyInput" type="text" maxlength="30" value="2 ngụm nhỏ">
+            </label>
+            <label class="field-row">
+              <span><strong>Thời gian quy tắc</strong><small>Tự hết hạn khi đủ thời gian</small></span>
+              <select id="ruleDurationSelect">
+                <option value="5">5 phút</option>
+                <option value="10">10 phút</option>
+                <option value="15" selected>15 phút</option>
+                <option value="20">20 phút</option>
+                <option value="30">30 phút</option>
+              </select>
+            </label>
+            <label class="toggle-row">
+              <span><strong>Chế độ không cồn</strong><small>Đổi hình phạt uống thành điểm vui</small></span>
+              <input id="noAlcoholToggle" class="switch-input" type="checkbox">
+              <span class="switch" aria-hidden="true"></span>
+            </label>
+            <label class="toggle-row">
+              <span><strong>Âm thanh và rung</strong><small>Hiệu ứng xí ngầu, chuyển lượt</small></span>
+              <input id="soundToggle" class="switch-input" type="checkbox" checked>
+              <span class="switch" aria-hidden="true"></span>
+            </label>
+            <label class="toggle-row">
+              <span><strong>Biến cố bất ngờ</strong><small>Cứ vài lượt có một thử thách nhanh</small></span>
+              <input id="chaosToggle" class="switch-input" type="checkbox" checked>
+              <span class="switch" aria-hidden="true"></span>
+            </label>
+          </div>
+        </section>
+
+        <details class="panel custom-panel">
+          <summary>
+            <span><span class="step-label">TÙY CHỌN</span><strong>Thêm thẻ riêng của nhóm</strong></span>
+            <span class="summary-icon" aria-hidden="true">⌄</span>
+          </summary>
+          <p class="field-help">Mỗi dòng là một thẻ. Nội dung được lưu trên chính điện thoại này.</p>
+          <label class="textarea-label">Thẻ hành động
+            <textarea id="customActionCards" rows="4" placeholder="Ví dụ: Cả nhóm chụp một tấm ảnh tạo dáng thật nghiêm túc."></textarea>
+          </label>
+          <label class="textarea-label">Thẻ thử thách uống
+            <textarea id="customDrinkCards" rows="4" placeholder="Ví dụ: Người đến muộn nhất nhận phạt nhẹ."></textarea>
+          </label>
+          <label class="textarea-label">Thẻ quy tắc
+            <textarea id="customRuleCards" rows="4" placeholder="Ví dụ: Không được gọi tên thật của nhau."></textarea>
+          </label>
+        </details>
+      </main>
+
+      <div class="setup-actions">
+        <button id="resumeBtn" class="btn btn-secondary hidden" type="button">Tiếp tục ván đang chơi</button>
+        <button id="startBtn" class="btn btn-primary" type="button">Bắt đầu cuộc vui</button>
+      </div>
+    </section>
+
+    <section id="gameScreen" class="screen game-screen hidden" aria-label="Màn hình trò chơi">
+      <header class="game-header">
+        <button id="homeBtn" class="icon-btn" type="button" aria-label="Về màn hình chính">⌂</button>
+        <div class="turn-title-wrap">
+          <span id="turnNumber" class="turn-kicker">Lượt 1</span>
+          <strong id="currentPlayerName" class="current-player">Người chơi</strong>
+        </div>
+        <button id="menuBtn" class="icon-btn" type="button" aria-label="Mở cài đặt">⚙</button>
+      </header>
+
+      <div class="game-content">
+        <section class="status-strip" aria-label="Thông tin ván chơi">
+          <div class="status-item"><span>Chiều đi</span><strong id="directionLabel">↻ Thuận</strong></div>
+          <div class="status-item"><span>Quy tắc</span><strong id="ruleCountLabel">0 / 2</strong></div>
+          <div class="status-item"><span>Quyền nghỉ</span><strong id="skipTokenLabel">0</strong></div>
+        </section>
+
+        <section class="board-panel">
+          <div id="boardWrap" class="board-wrap" aria-label="Bàn chơi hình số tám">
+            <svg id="gameBoard" viewBox="0 0 920 560" role="img" aria-label="Bàn chơi gồm 32 ô"></svg>
+          </div>
+          <div class="legend" aria-label="Chú thích bàn chơi">
+            <span><i class="legend-dot action"></i>Hành động</span>
+            <span><i class="legend-dot drink"></i>Thử thách</span>
+            <span><i class="legend-dot rule"></i>Quy tắc</span>
+            <span><i class="legend-dot fixed"></i>Đặc biệt</span>
+          </div>
+        </section>
+
+        <section id="activeRulesPanel" class="active-rules-panel hidden">
+          <div class="section-mini-heading">
+            <strong>Quy tắc đang áp dụng</strong>
+            <span id="ruleTimerHint">Tối đa 2 quy tắc</span>
+          </div>
+          <div id="activeRulesList" class="active-rules-list"></div>
+        </section>
+
+        <section class="players-panel">
+          <div class="section-mini-heading">
+            <strong>Người chơi</strong>
+            <button id="toggleLogBtn" class="text-btn" type="button">Nhật ký</button>
+          </div>
+          <div id="playerChips" class="player-chips"></div>
+          <div id="gameLog" class="game-log hidden" aria-live="polite"></div>
+        </section>
+      </div>
+
+      <footer id="controlDock" class="control-dock no-skip">
+        <button id="useSkipBtn" class="btn btn-secondary compact hidden" type="button">Dùng quyền nghỉ</button>
+        <div id="dice" class="dice" aria-label="Xí ngầu chưa tung">
+          <span class="dice-face">?</span>
+        </div>
+        <button id="rollBtn" class="btn btn-primary roll-btn" type="button">Tung xí ngầu</button>
+      </footer>
+    </section>
+  </div>
+
+  <div id="modalBackdrop" class="modal-backdrop hidden" aria-hidden="true"></div>
+  <section id="cardModal" class="bottom-sheet hidden" role="dialog" aria-modal="true" aria-labelledby="cardTitle">
+    <div class="sheet-handle" aria-hidden="true"></div>
+    <div id="cardTypeBadge" class="card-type-badge">HÀNH ĐỘNG</div>
+    <div id="cardIcon" class="card-icon" aria-hidden="true">🎭</div>
+    <h2 id="cardTitle">Thử thách</h2>
+    <p id="cardText" class="card-text"></p>
+    <div id="cardExtra" class="card-extra hidden"></div>
+    <div class="sheet-actions">
+      <button id="redrawBtn" class="btn btn-secondary" type="button">Bỏ thẻ này</button>
+      <button id="completeBtn" class="btn btn-primary" type="button">Xong, qua lượt</button>
+    </div>
+  </section>
+
+  <section id="settingsModal" class="bottom-sheet settings-sheet hidden" role="dialog" aria-modal="true" aria-labelledby="settingsTitle">
+    <div class="sheet-handle" aria-hidden="true"></div>
+    <h2 id="settingsTitle">Cài đặt ván chơi</h2>
+    <label class="toggle-row modal-toggle">
+      <span><strong>Âm thanh và rung</strong></span>
+      <input id="gameSoundToggle" class="switch-input" type="checkbox">
+      <span class="switch" aria-hidden="true"></span>
+    </label>
+    <label class="toggle-row modal-toggle">
+      <span><strong>Biến cố bất ngờ</strong></span>
+      <input id="gameChaosToggle" class="switch-input" type="checkbox">
+      <span class="switch" aria-hidden="true"></span>
+    </label>
+    <button id="showRulesBtn" class="btn btn-secondary btn-full" type="button">Xem luật chơi</button>
+    <button id="endGameBtn" class="btn btn-danger btn-full" type="button">Kết thúc ván</button>
+    <button id="closeSettingsBtn" class="btn btn-ghost btn-full" type="button">Đóng</button>
+  </section>
+
+  <section id="rulesModal" class="bottom-sheet rules-sheet hidden" role="dialog" aria-modal="true" aria-labelledby="rulesTitle">
+    <div class="sheet-handle" aria-hidden="true"></div>
+    <h2 id="rulesTitle">Luật chơi nhanh</h2>
+    <ol class="rules-list">
+      <li>Đến lượt, người chơi tung xí ngầu và quân cờ tự di chuyển.</li>
+      <li>Đáp vào ô màu nào thì làm theo thẻ hoặc yêu cầu của ô đó.</li>
+      <li>Cả nhóm có quyền bỏ một thẻ không phù hợp và bốc thẻ khác cùng loại.</li>
+      <li>Chỉ có tối đa 2 quy tắc cùng hoạt động. Vi phạm quy tắc nhận phạt nhẹ.</li>
+      <li>Đi đủ một vòng 32 bước sẽ nhận 1 quyền nghỉ lượt; mỗi người chỉ giữ tối đa 1 quyền.</li>
+      <li>Trò chơi không có điểm kết thúc bắt buộc. Cả nhóm dừng khi thấy vừa vui.</li>
+    </ol>
+    <div class="rules-symbols">
+      <span><b class="symbol action">A</b> Hành động một lần</span>
+      <span><b class="symbol drink">U</b> Chọn người nhận thử thách</span>
+      <span><b class="symbol rule">Q</b> Tạo quy tắc có thời hạn</span>
+      <span><b class="symbol fixed">★</b> Ô đặc biệt cố định</span>
+    </div>
+    <button id="closeRulesBtn" class="btn btn-primary btn-full" type="button">Đã hiểu</button>
+  </section>
+
+  <div id="toast" class="toast hidden" role="status" aria-live="polite"></div>
+
+  <script src="app.js" defer></script>
+</body>
+</html>
