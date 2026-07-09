@@ -161,10 +161,13 @@ const dom = {};
 let state = null;
 let boardPoints = [];
 let toastTimer = null;
+let turnPopupTimer = null;
+let turnPopupHideTimer = null;
 let audioCtx = null;
 let pendingCard = null;
 let currentModalType = null;
 let specialDoubleRoll = false;
+let lastTurnPopupKey = "";
 
 function $(id) { return document.getElementById(id); }
 
@@ -177,7 +180,7 @@ function initDom() {
     "activeRulesPanel", "activeRulesList", "ruleTimerHint", "playerChips", "toggleLogBtn", "gameLog", "controlDock", "useSkipBtn",
     "dice", "rollBtn", "modalBackdrop", "cardModal", "cardTypeBadge", "cardIcon", "cardTitle", "cardText",
     "cardExtra", "redrawBtn", "completeBtn", "settingsModal", "gameSoundToggle", "gameChaosToggle",
-    "showRulesBtn", "endGameBtn", "closeSettingsBtn", "rulesModal", "closeRulesBtn", "toast"
+    "showRulesBtn", "endGameBtn", "closeSettingsBtn", "rulesModal", "closeRulesBtn", "toast", "turnPopup", "turnPopupName"
   ].forEach(id => dom[id] = $(id));
 }
 
@@ -373,10 +376,16 @@ function showGame() {
   pruneRules();
   drawBoard();
   renderGame();
+  showTurnPopup(true);
 }
 
 function goHome() {
   closeAllModals();
+  clearTimeout(turnPopupTimer);
+  clearTimeout(turnPopupHideTimer);
+  dom.turnPopup?.classList.add("hidden");
+  dom.turnPopup?.classList.remove("show");
+  lastTurnPopupKey = "";
   dom.gameScreen.classList.add("hidden");
   dom.setupScreen.classList.remove("hidden");
   dom.resumeBtn.classList.toggle("hidden", !loadState());
@@ -420,7 +429,7 @@ function drawBoard() {
     <polyline class="board-path" points="${pathPoints.join(" ")}"/>
     <path class="direction-arrow" d="M 418 244 Q 460 212 502 244" marker-end="url(#arrowHead)"/>
     <text class="start-label" x="460" y="282">BẮT ĐẦU</text>
-    <text x="460" y="310" text-anchor="middle" fill="#668174" font-size="14" font-weight="800">VÒNG VUI BẤT TẬN</text>
+    <text x="460" y="314" text-anchor="middle" fill="#517362" font-size="18" font-weight="900">VÒNG VUI BẤT TẬN</text>
   `);
 
   BOARD_TYPES.forEach((type, index) => {
@@ -429,7 +438,7 @@ function drawBoard() {
     const y = centerY + scaleY * Math.sin(2 * t);
     boardPoints.push({ x, y });
     const meta = cellMeta(type);
-    const radius = type === "start" ? 27 : 24;
+    const radius = type === "start" ? 30 : 26;
     svg.insertAdjacentHTML("beforeend", `
       <g aria-label="Ô ${index + 1}: ${meta.name}">
         <circle class="board-cell" cx="${x}" cy="${y}" r="${radius}" fill="${meta.color}"/>
@@ -449,7 +458,7 @@ function cellMeta(type) {
   if (type === "start") return { name: "Bắt đầu", symbol: "▶", color: "#ffffff" };
   if (type === "blank") return { name: "Ô trống", symbol: "", color: "#ffffff" };
   if (type === "action") return { name: "Hành động", symbol: "A", color: "#f59b94" };
-  if (type === "drink") return { name: "Thử thách", symbol: "U", color: "#acd96f" };
+  if (type === "drink") return { name: "Thử thách", symbol: "T", color: "#acd96f" };
   if (type === "rule") return { name: "Quy tắc", symbol: "Q", color: "#91a9ec" };
   return { name: "Ô đặc biệt", symbol: "★", color: "#ffd77a" };
 }
@@ -471,7 +480,7 @@ function renderTokens() {
       const offset = items.length === 1 ? 0 : Math.min(20, 8 + items.length * 1.4);
       const x = point.x + Math.cos(angle) * offset;
       const y = point.y + Math.sin(angle) * offset;
-      const size = items.length > 6 ? 11 : 14;
+      const size = items.length > 6 ? 12 : 15;
       layer.insertAdjacentHTML("beforeend", `
         <g class="token-group" transform="translate(${x} ${y})" aria-label="${escapeHtml(p.name)}">
           <circle class="token-circle" r="${size}" fill="${p.color}"/>
@@ -504,6 +513,24 @@ function renderGame() {
   renderPlayers();
   renderRules();
   renderLog();
+}
+
+function showTurnPopup(force = false) {
+  if (!state || !dom.turnPopup || !dom.turnPopupName) return;
+  const key = `${state.turn}-${state.currentPlayer}`;
+  if (!force && key === lastTurnPopupKey) return;
+  lastTurnPopupKey = key;
+  const player = currentPlayer();
+  dom.turnPopupName.textContent = player.name;
+  dom.turnPopup.style.setProperty("--turn-color", player.color || "#45ad7b");
+  clearTimeout(turnPopupTimer);
+  clearTimeout(turnPopupHideTimer);
+  dom.turnPopup.classList.remove("hidden");
+  requestAnimationFrame(() => dom.turnPopup.classList.add("show"));
+  turnPopupTimer = setTimeout(() => {
+    dom.turnPopup.classList.remove("show");
+    turnPopupHideTimer = setTimeout(() => dom.turnPopup.classList.add("hidden"), 220);
+  }, 1650);
 }
 
 function renderPlayers() {
@@ -784,6 +811,7 @@ function advanceTurn() {
   playSound("turn");
   vibrate(35);
   renderGame();
+  showTurnPopup(true);
   showToast(`Đến lượt ${currentPlayer().name}`);
 }
 
